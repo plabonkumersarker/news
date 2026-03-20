@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colab Code Generator · Study Utility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ════════════════════════════════════════════════════
+       CSS CUSTOM PROPERTIES
+    ════════════════════════════════════════════════════ */
+    :root {
+      /* Light theme */
+      --bg:              #F0EDE8;
+      --bg-card:         #FDFCFA;
+      --bg-input:        #FFFFFF;
+      --bg-code:         #F8F7F4;
+      --bg-toolbar:      rgba(240,237,232,0.94);
+      --text-primary:    #18171A;
+      --text-secondary:  #6B6872;
+      --text-tertiary:   #9A9299;
+      --text-code:       #1E1B4B;
+      --border:          #DDD9D3;
+      --border-focus:    #6C4AB6;
+      --accent:          #6C4AB6;
+      --accent-dim:      #EDE9F8;
+      --accent-mid:      #9B72E3;
+      --btn-primary-bg:  #6C4AB6;
+      --btn-primary-fg:  #FFFFFF;
+      --btn-ghost-fg:    #6B6872;
+      --btn-ghost-hover: #EDE9F8;
+      --success:         #16A34A;
+      --success-bg:      #DCFCE7;
+      --error:           #DC2626;
+      --error-bg:        #FEF2F2;
+      --shadow-sm:       0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md:       0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+      --shadow-lg:       0 12px 40px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.05);
+      --radius-sm:       6px;
+      --radius-md:       10px;
+      --radius-lg:       14px;
+      --transition:      0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-ui:         'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono:       'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg:              #12110F;
+      --bg-card:         #1C1B18;
+      --bg-input:        #252420;
+      --bg-code:         #161512;
+      --bg-toolbar:      rgba(18,17,15,0.94);
+      --text-primary:    #EDEBE7;
+      --text-secondary:  #958F99;
+      --text-tertiary:   #605A66;
+      --text-code:       #C4B5FD;
+      --border:          #2C2A28;
+      --border-focus:    #9B72E3;
+      --accent:          #9B72E3;
+      --accent-dim:      #1E1836;
+      --accent-mid:      #7C5CC4;
+      --btn-primary-bg:  #7C5CC4;
+      --btn-primary-fg:  #FFFFFF;
+      --btn-ghost-fg:    #958F99;
+      --btn-ghost-hover: #1E1836;
+      --success:         #4ADE80;
+      --success-bg:      #052E16;
+      --error:           #F87171;
+      --error-bg:        #2D0A0A;
+      --shadow-sm:       0 1px 3px rgba(0,0,0,0.3);
+      --shadow-md:       0 4px 16px rgba(0,0,0,0.35);
+      --shadow-lg:       0 12px 40px rgba(0,0,0,0.45);
+    }
+
+    /* ════════════════════════════════════════════════════
+       RESET & BASE
+    ════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      transition: background var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ════════════════════════════════════════════════════
+       TOOLBAR
+    ════════════════════════════════════════════════════ */
+    #toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--bg-toolbar);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      height: 54px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .tb-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tb-logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tb-logo-mark svg { width: 14px; height: 14px; }
+
+    .tb-wordmark {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .tb-wordmark span {
+      color: var(--accent);
+    }
+
+    .tb-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tb-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      display: none;
+    }
+
+    @media (min-width: 640px) { .tb-tag { display: inline-flex; } }
+
+    .theme-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      outline: none;
+    }
+
+    .theme-btn:hover {
+      background: var(--btn-ghost-hover);
+      color: var(--accent);
+      border-color: var(--border-focus);
+    }
+
+    .theme-btn svg { width: 15px; height: 15px; }
+
+    /* ════════════════════════════════════════════════════
+       PAGE LAYOUT
+    ════════════════════════════════════════════════════ */
+    #page {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 56px 24px 100px;
+    }
+
+    @media (min-width: 640px) { #page { padding: 64px 32px 100px; } }
+
+    /* ════════════════════════════════════════════════════
+       HERO
+    ════════════════════════════════════════════════════ */
+    #hero {
+      margin-bottom: 48px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 4.5vw, 38px);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      margin-bottom: 14px;
+    }
+
+    .hero-sub {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 520px;
+    }
+
+    /* ════════════════════════════════════════════════════
+       CARD
+    ════════════════════════════════════════════════════ */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    @media (min-width: 640px) { .card { padding: 32px; } }
+
+    /* ════════════════════════════════════════════════════
+       INPUT SECTION
+    ════════════════════════════════════════════════════ */
+    #input-card {
+      margin-bottom: 20px;
+      animation: fadeUp 0.5s 0.08s ease both;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .input-icon svg { width: 16px; height: 16px; display: block; }
+
+    #url-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 16px 0 42px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      -webkit-appearance: none;
+    }
+
+    #url-input::placeholder { color: var(--text-tertiary); font-family: var(--font-ui); font-size: 13px; }
+    #url-input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--accent-dim); }
+
+    .input-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .input-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .example-link {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: var(--font-ui);
+      transition: opacity var(--transition);
+    }
+
+    .example-link:hover { opacity: 0.75; }
+
+    /* ── Error / validation ── */
+    #error-msg {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--error-bg);
+      color: var(--error);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
+      animation: fadeIn 0.2s ease;
+    }
+
+    #error-msg.visible { display: flex; }
+
+    #error-msg svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* ── Generate button ── */
+    #btn-generate {
+      margin-top: 20px;
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: all var(--transition);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
+      outline: none;
+    }
+
+    #btn-generate:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 45%, transparent);
+      transform: translateY(-1px);
+    }
+
+    #btn-generate:active { transform: translateY(0); filter: brightness(0.96); }
+
+    #btn-generate svg { width: 16px; height: 16px; }
+
+    /* ════════════════════════════════════════════════════
+       ACTION BUTTONS ROW
+    ════════════════════════════════════════════════════ */
+    #action-row {
+      display: none;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      animation: fadeUp 0.35s ease both;
+    }
+
+    #action-row.visible { display: flex; }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: all var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+      outline: none;
+      flex-shrink: 0;
+    }
+
+    .action-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .action-btn:hover {
+      background: var(--btn-ghost-hover);
+      border-color: var(--border-focus);
+      color: var(--accent);
+    }
+
+    .action-btn.primary-action {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .action-btn.primary-action:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Copy success state */
+    .action-btn.copy-success {
+      background: var(--success-bg) !important;
+      border-color: var(--success) !important;
+      color: var(--success) !important;
+    }
+
+    .portal-hint {
+      width: 100%;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      padding-left: 2px;
+      margin-top: -4px;
+    }
+
+    /* ════════════════════════════════════════════════════
+       CODE OUTPUT PANEL
+    ════════════════════════════════════════════════════ */
+    #output-card {
+      display: none;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    #output-card.visible { display: block; }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .panel-lang {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 100px;
+    }
+
+    /* Code viewer */
+    #code-viewer {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Mac-style traffic lights */
+    .code-topbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .dot { width: 11px; height: 11px; border-radius: 50%; opacity: 0.7; }
+    .dot-r { background: #FF5F57; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #28C840; }
+
+    .code-filename {
+      margin-left: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    #code-pre {
+      margin: 0;
+      padding: 20px 22px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.72;
+      color: var(--text-code);
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 560px;
+      white-space: pre;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Scrollbar styling */
+    #code-pre::-webkit-scrollbar { width: 6px; height: 6px; }
+    #code-pre::-webkit-scrollbar-track { background: transparent; }
+    #code-pre::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    #code-pre::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+    /* ── Inline syntax colors (CSS only, no lib) ── */
+    .tok-comment { color: #9CA3AF; font-style: italic; }
+    .tok-string  { color: #B45309; }
+    [data-theme="dark"] .tok-string  { color: #FCD34D; }
+    .tok-keyword { color: var(--accent); font-weight: 600; }
+    .tok-builtin { color: #0891B2; }
+    [data-theme="dark"] .tok-builtin { color: #67E8F9; }
+    .tok-url     { color: #16A34A; }
+    [data-theme="dark"] .tok-url { color: #4ADE80; }
+    .tok-bang    { color: var(--accent); font-weight: 700; }
+
+    /* ════════════════════════════════════════════════════
+       EMPTY STATE
+    ════════════════════════════════════════════════════ */
+    #empty-state {
+      text-align: center;
+      padding: 52px 24px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--accent-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      transition: background var(--transition);
+    }
+
+    .empty-icon svg { width: 26px; height: 26px; color: var(--accent); }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .empty-sub {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      line-height: 1.6;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+
+    .empty-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 28px;
+      text-align: left;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* ════════════════════════════════════════════════════
+       FOOTER
+    ════════════════════════════════════════════════════ */
+    #footer {
+      margin-top: 72px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      animation: fadeIn 0.6s 0.2s ease both;
+    }
+
+    #footer span { color: var(--accent); font-weight: 600; }
+
+    /* ════════════════════════════════════════════════════
+       ANIMATIONS
+    ════════════════════════════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: var(--shadow-md); }
+      50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), var(--shadow-md); }
+    }
+
+    .glow-once { animation: pulse-glow 0.8s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ TOOLBAR ═══ -->
+  <header id="toolbar">
+    <div class="tb-logo">
+      <div class="tb-logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+        </svg>
+      </div>
+      <span class="tb-wordmark">Colab<span>Gen</span></span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-tag">Study Utility</span>
+      <button class="theme-btn" id="btn-theme" aria-label="Toggle theme" title="Toggle theme">
+        <!-- moon shown in light mode -->
+        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <!-- sun shown in dark mode -->
+        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══ PAGE ═══ -->
+  <main id="page">
+
+    <!-- HERO -->
+    <section id="hero">
+      <p class="hero-eyebrow">Grammar · Scraper · Colab</p>
+      <h1 class="hero-title">Colab Code Generator</h1>
+      <p class="hero-sub">Paste any news article link. Instantly get a ready-to-run Google Colab Python script that scrapes, processes, and highlights verb phrases for grammar study.</p>
+    </section>
+
+    <!-- INPUT CARD -->
+    <div class="card" id="input-card">
+      <label class="field-label" for="url-input">Article URL</label>
+
+      <div class="input-wrap">
+        <span class="input-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </span>
+        <input
+          type="url"
+          id="url-input"
+          placeholder="https://www.thedailystar.net/..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div class="input-meta">
+        <span class="input-hint">Paste a full article URL from any news site</span>
+        <button class="example-link" id="btn-example" type="button">Use example</button>
+      </div>
+
+      <!-- Error message -->
+      <div id="error-msg" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="error-text">Please enter a valid URL.</span>
+      </div>
+
+      <!-- Generate button -->
+      <button id="btn-generate" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        Generate Colab Code
+      </button>
+    </div>
+
+    <!-- ACTION BUTTONS ROW -->
+    <div id="action-row">
+      <!-- Copy Code -->
+      <button class="action-btn primary-action" id="btn-copy" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span id="copy-label">Copy Code</span>
+      </button>
+
+      <!-- Open Google Colab -->
+      <a class="action-btn" id="btn-colab" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+        Open Google Colab
+      </a>
+
+      <!-- Open Reading Portal (placeholder) -->
+      <button class="action-btn" id="btn-portal" type="button" title="Study reader portal — coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        Open Reading Portal
+      </button>
+
+      <p class="portal-hint">Reading Portal connects your article link to the grammar study reader — launching soon.</p>
+    </div>
+
+    <!-- OUTPUT CARD -->
+    <div class="card" id="output-card">
+      <div class="panel-header">
+        <p class="panel-title">
+          <span class="panel-dot"></span>
+          Generated Code
+        </p>
+        <span class="panel-lang">Python · Google Colab</span>
+      </div>
+
+      <!-- Empty state (shown before generation) -->
+      <div id="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </div>
+        <p class="empty-title">Your code will appear here</p>
+        <p class="empty-sub">Paste an article URL above and click Generate to create your Colab script.</p>
+        <div class="empty-steps">
+          <div class="step-item"><span class="step-num">1</span><span>Paste a news article URL in the field above</span></div>
+          <div class="step-item"><span class="step-num">2</span><span>Click <strong>Generate Colab Code</strong></span></div>
+          <div class="step-item"><span class="step-num">3</span><span>Copy the code and paste it into Google Colab</span></div>
+          <div class="step-item"><span class="step-num">4</span><span>Run all cells — your verb-highlighted .txt downloads automatically</span></div>
+        </div>
+      </div>
+
+      <!-- Code viewer (hidden until generation) -->
+      <div id="code-viewer" style="display:none">
+        <div class="code-topbar">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-y"></span>
+          <span class="dot dot-g"></span>
+          <span class="code-filename">colab_script.py</span>
+        </div>
+        <pre id="code-pre"></pre>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer id="footer">
+      <span>Study Utility</span> &nbsp;·&nbsp; Colab Code Generator &nbsp;·&nbsp; Grammar NLP Tool
+    </footer>
+
+  </main>
+
+  <script>
+    /* ════════════════════════════════════════════════════
+       CONSTANTS & ELEMENTS
+    ════════════════════════════════════════════════════ */
+    const ROOT        = document.documentElement;
+    const btnTheme    = document.getElementById('btn-theme');
+    const iconMoon    = document.getElementById('icon-moon');
+    const iconSun     = document.getElementById('icon-sun');
+    const urlInput    = document.getElementById('url-input');
+    const btnGenerate = document.getElementById('btn-generate');
+    const btnExample  = document.getElementById('btn-example');
+    const errorMsg    = document.getElementById('error-msg');
+    const errorText   = document.getElementById('error-text');
+    const actionRow   = document.getElementById('action-row');
+    const outputCard  = document.getElementById('output-card');
+    const emptyState  = document.getElementById('empty-state');
+    const codeViewer  = document.getElementById('code-viewer');
+    const codePre     = document.getElementById('code-pre');
+    const btnCopy     = document.getElementById('btn-copy');
+    const copyLabel   = document.getElementById('copy-label');
+    const btnPortal   = document.getElementById('btn-portal');
+
+    const EXAMPLE_URL = 'https://www.thedailystar.net/opinion/views/macro-mirror/news/bangladesh-banks-independence-and-the-politics-transition-4119176';
+
+    let generatedCode = '';
+
+    /* ════════════════════════════════════════════════════
+       THEME
+    ════════════════════════════════════════════════════ */
+    function applyTheme(t) {
+      ROOT.setAttribute('data-theme', t);
+      localStorage.setItem('ccg-theme', t);
+      if (t === 'dark') {
+        iconMoon.style.display = 'none';
+        iconSun.style.display  = 'block';
+      } else {
+        iconMoon.style.display = 'block';
+        iconSun.style.display  = 'none';
+      }
+    }
+
+    applyTheme(localStorage.getItem('ccg-theme') || 'light');
+    btnTheme.addEventListener('click', () => {
+      applyTheme(ROOT.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    /* ════════════════════════════════════════════════════
+       EXAMPLE LINK
+    ════════════════════════════════════════════════════ */
+    btnExample.addEventListener('click', () => {
+      urlInput.value = EXAMPLE_URL;
+      urlInput.dispatchEvent(new Event('input'));
+      hideError();
+    });
+
+    /* ════════════════════════════════════════════════════
+       VALIDATION
+    ════════════════════════════════════════════════════ */
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorMsg.classList.add('visible');
+      urlInput.style.borderColor = 'var(--error)';
+    }
+
+    function hideError() {
+      errorMsg.classList.remove('visible');
+      urlInput.style.borderColor = '';
+    }
+
+    urlInput.addEventListener('input', hideError);
+
+    function parseUrlSafe(raw) {
+      try {
+        const u = new URL(raw.trim());
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+        return u;
+      } catch (_) { return null; }
+    }
+
+    /* ════════════════════════════════════════════════════
+       CODE TEMPLATE
+       Note: USER_URL_HERE and USER_REFERER_HERE are
+       replaced dynamically at generation time.
+    ════════════════════════════════════════════════════ */
+    function buildCode(userUrl, referer) {
+      // The template is defined as a JS string.
+      // Triple-quoted Python strings are safe here (no backticks).
+      const tpl =
+`# STEP 1 — Install
+!pip install -q requests beautifulsoup4 lxml spacy
+!python -m spacy download en_core_web_sm
+
+# STEP 2 — Run
+import requests
+from bs4 import BeautifulSoup
+import re
+from datetime import datetime
+from google.colab import files
+import spacy
+
+# Load English NLP model
+nlp = spacy.load("en_core_web_sm")
+
+# ✏️ Paste your link here
+URL = "` + userUrl + `"
+
+headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
+    "Referer": "` + referer + `"
+}
+
+# -----------------------------
+# Helper: highlight verb phrases + infinitives
+# -----------------------------
+def highlight_verbs_and_infinitives(text):
+    doc = nlp(text)
+    spans = []
+
+    # 1) Capture infinitives: "to + VERB"
+    for i in range(len(doc) - 1):
+        if doc[i].lower_ == "to" and doc[i+1].pos_ == "VERB":
+            spans.append((doc[i].idx, doc[i+1].idx + len(doc[i+1].text), "INF"))
+
+    # 2) Capture auxiliary + main verb phrases
+    # Example: has been working / is trying / will go
+    for token in doc:
+        if token.pos_ == "VERB":
+            start = token.idx
+            end = token.idx + len(token.text)
+
+            # Include left-side auxiliaries / negation / particles if closely attached
+            left_tokens = []
+            for left in token.lefts:
+                if left.dep_ in {"aux", "auxpass", "neg"} or left.pos_ == "AUX":
+                    left_tokens.append(left)
+
+            if left_tokens:
+                leftmost = min(left_tokens, key=lambda t: t.i)
+                start = leftmost.idx
+
+            # If this verb is already covered by an infinitive span, skip standalone phrase overlap later
+            spans.append((start, end, "VERB"))
+
+    # 3) Merge overlapping spans intelligently
+    spans = sorted(spans, key=lambda x: (x[0], -(x[1]-x[0])))
+
+    merged = []
+    for s in spans:
+        if not merged:
+            merged.append(s)
+        else:
+            last = merged[-1]
+            # overlap or touching
+            if s[0] <= last[1]:
+                # extend to larger end
+                merged[-1] = (last[0], max(last[1], s[1]), last[2])
+            else:
+                merged.append(s)
+
+    # 4) Rebuild text with [ ... ]
+    result = []
+    last_idx = 0
+
+    for start, end, _ in merged:
+        result.append(text[last_idx:start])
+        result.append("[" + text[start:end] + "]")
+        last_idx = end
+
+    result.append(text[last_idx:])
+    return "".join(result)
+
+# -----------------------------
+# Step A — Fetch article
+# -----------------------------
+response = requests.get(URL, headers=headers, timeout=15)
+response.raise_for_status()
+soup = BeautifulSoup(response.text, "lxml")
+
+# Extract fields
+title = soup.select_one("h1").get_text(strip=True) if soup.select_one("h1") else "N/A"
+
+author = soup.select_one(".author-name, .byline, [class*='author']")
+author = author.get_text(strip=True) if author else "N/A"
+
+date = soup.select_one("time, .publish-time, [class*='date']")
+date = date.get_text(strip=True) if date else "N/A"
+
+# Extract body
+body_div = soup.select_one("div.content-details, div.article-body, div.article-content, article")
+paragraphs = body_div.find_all(["p", "h2", "h3"]) if body_div else soup.find_all("p")
+
+raw_paragraphs = []
+for p in paragraphs:
+    txt = p.get_text(" ", strip=True)
+    if len(txt) > 30:
+        raw_paragraphs.append(txt)
+
+body = "\\n\\n".join(raw_paragraphs)
+
+# -----------------------------
+# Step B — Highlight verbs & infinitives paragraph by paragraph
+# -----------------------------
+processed_paragraphs = []
+for para in raw_paragraphs:
+    processed_paragraphs.append(highlight_verbs_and_infinitives(para))
+
+processed_body = "\\n\\n".join(processed_paragraphs)
+
+# -----------------------------
+# Step C — Build txt content
+# -----------------------------
+sep = "=" * 70
+content = f"""
+{sep}
+TITLE   : {title}
+AUTHOR  : {author}
+DATE    : {date}
+SOURCE  : {URL}
+SCRAPED : {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+MODE    : Verb phrases + infinitives highlighted as [ ... ]
+{sep}
+
+{processed_body}
+"""
+
+# -----------------------------
+# Step D — Save & download
+# -----------------------------
+filename_base = re.sub(r'[^\\w\\s]', '', title)[:60].strip().replace(" ", "_")
+filename = filename_base + "_verbs_marked.txt"
+
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(content)
+
+print(f"✅ Done! Downloading: {filename}")
+files.download(filename)`;
+
+      return tpl;
+    }
+
+    /* ════════════════════════════════════════════════════
+       SYNTAX HIGHLIGHT (CSS classes, no lib)
+       Very lightweight — marks comments, strings, keywords
+    ════════════════════════════════════════════════════ */
+    function syntaxHighlight(code) {
+      // Escape HTML first
+      let escaped = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Line-by-line processing
+      const lines = escaped.split('\n');
+      const out = lines.map(line => {
+        // Shell bang lines
+        if (/^!/.test(line.trimStart())) {
+          return '<span class="tok-bang">' + line + '</span>';
+        }
+        // Full-line comments
+        if (/^\s*#/.test(line)) {
+          return '<span class="tok-comment">' + line + '</span>';
+        }
+        // Inline # comment (simple, after code)
+        line = line.replace(/(#[^"']*)$/, '<span class="tok-comment">$1</span>');
+
+        // Keywords
+        const kws = ['import','from','def','return','for','if','not','in','and','or','else','elif','with','as','class','try','except','raise','pass','lambda','yield','None','True','False'];
+        kws.forEach(kw => {
+          const re = new RegExp('\\b(' + kw + ')\\b', 'g');
+          line = line.replace(re, '<span class="tok-keyword">$1</span>');
+        });
+
+        // Strings (double-quoted)
+        line = line.replace(/(&quot;)(.*?)(&quot;)/g, '<span class="tok-string">$1$2$3</span>');
+
+        // URL strings
+        line = line.replace(/(<span class="tok-string">&quot;)(https?:\/\/[^&]*)(&quot;<\/span>)/g,
+          '<span class="tok-string tok-url">$1$2$3</span>');
+
+        return line;
+      });
+
+      return out.join('\n');
+    }
+
+    /* ════════════════════════════════════════════════════
+       GENERATE
+    ════════════════════════════════════════════════════ */
+    btnGenerate.addEventListener('click', () => {
+      hideError();
+
+      const raw = urlInput.value.trim();
+
+      if (!raw) {
+        showError('Please enter an article URL before generating.');
+        urlInput.focus();
+        return;
+      }
+
+      const parsed = parseUrlSafe(raw);
+      if (!parsed) {
+        showError('That doesn\'t look like a valid URL. Make sure it starts with https:// or http://');
+        urlInput.focus();
+        return;
+      }
+
+      // Build referer: protocol + origin + trailing slash
+      const referer = parsed.origin + '/';
+
+      // Build code
+      generatedCode = buildCode(raw, referer);
+
+      // Render syntax-highlighted code
+      codePre.innerHTML = syntaxHighlight(generatedCode);
+
+      // Show panels
+      emptyState.style.display = 'none';
+      codeViewer.style.display = 'block';
+      outputCard.classList.add('visible');
+      actionRow.classList.add('visible');
+
+      // Glow animation on card
+      outputCard.classList.remove('glow-once');
+      void outputCard.offsetWidth; // reflow
+      outputCard.classList.add('glow-once');
+
+      // Smooth scroll to output
+      setTimeout(() => {
+        outputCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+
+      // Reset copy button
+      copyLabel.textContent = 'Copy Code';
+      btnCopy.classList.remove('copy-success');
+    });
+
+    /* ════════════════════════════════════════════════════
+       COPY CODE
+    ════════════════════════════════════════════════════ */
+    btnCopy.addEventListener('click', async () => {
+      if (!generatedCode) return;
+
+      try {
+        await navigator.clipboard.writeText(generatedCode);
+        copyLabel.textContent = '✓ Copied!';
+        btnCopy.classList.add('copy-success');
+        setTimeout(() => {
+          copyLabel.textContent = 'Copy Code';
+          btnCopy.classList.remove('copy-success');
+        }, 2400);
+      } catch (_) {
+        // Fallback for older browsers / no permissions
+        const ta = document.createElement('textarea');
+        ta.value = generatedCode;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        copyLabel.textContent = '✓ Copied!';
+        btnCopy.classList.add('copy-success');
+        setTimeout(() => {
+          copyLabel.textContent = 'Copy Code';
+          btnCopy.classList.remove('copy-success');
+        }, 2400);
+      }
+    });
+
+    /* ════════════════════════════════════════════════════
+       PORTAL BUTTON (placeholder)
+    ════════════════════════════════════════════════════ */
+    btnPortal.addEventListener('click', () => {
+      btnPortal.textContent = '🔜  Coming Soon';
+      btnPortal.style.opacity = '0.6';
+      setTimeout(() => {
+        btnPortal.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;flex-shrink:0">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          Open Reading Portal`;
+        btnPortal.style.opacity = '';
+      }, 2200);
+    });
+
+    /* ════════════════════════════════════════════════════
+       ENTER KEY on URL input
+    ════════════════════════════════════════════════════ */
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') btnGenerate.click();
+    });
+
+    /* Show output card shell immediately (with empty state) */
+    outputCard.classList.add('visible');
+  </script>
+</body>
+  </html>
