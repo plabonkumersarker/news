@@ -1,1234 +1,1190 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Colab Code Generator · Study Utility</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-
-  <style>
-    /* ════════════════════════════════════════════════════
-       CSS CUSTOM PROPERTIES
-    ════════════════════════════════════════════════════ */
-    :root {
-      /* Light theme */
-      --bg:              #F0EDE8;
-      --bg-card:         #FDFCFA;
-      --bg-input:        #FFFFFF;
-      --bg-code:         #F8F7F4;
-      --bg-toolbar:      rgba(240,237,232,0.94);
-      --text-primary:    #18171A;
-      --text-secondary:  #6B6872;
-      --text-tertiary:   #9A9299;
-      --text-code:       #1E1B4B;
-      --border:          #DDD9D3;
-      --border-focus:    #6C4AB6;
-      --accent:          #6C4AB6;
-      --accent-dim:      #EDE9F8;
-      --accent-mid:      #9B72E3;
-      --btn-primary-bg:  #6C4AB6;
-      --btn-primary-fg:  #FFFFFF;
-      --btn-ghost-fg:    #6B6872;
-      --btn-ghost-hover: #EDE9F8;
-      --success:         #16A34A;
-      --success-bg:      #DCFCE7;
-      --error:           #DC2626;
-      --error-bg:        #FEF2F2;
-      --shadow-sm:       0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
-      --shadow-md:       0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
-      --shadow-lg:       0 12px 40px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.05);
-      --radius-sm:       6px;
-      --radius-md:       10px;
-      --radius-lg:       14px;
-      --transition:      0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      --font-ui:         'Plus Jakarta Sans', system-ui, sans-serif;
-      --font-mono:       'JetBrains Mono', 'Fira Code', Consolas, monospace;
-    }
-
-    [data-theme="dark"] {
-      --bg:              #12110F;
-      --bg-card:         #1C1B18;
-      --bg-input:        #252420;
-      --bg-code:         #161512;
-      --bg-toolbar:      rgba(18,17,15,0.94);
-      --text-primary:    #EDEBE7;
-      --text-secondary:  #958F99;
-      --text-tertiary:   #605A66;
-      --text-code:       #C4B5FD;
-      --border:          #2C2A28;
-      --border-focus:    #9B72E3;
-      --accent:          #9B72E3;
-      --accent-dim:      #1E1836;
-      --accent-mid:      #7C5CC4;
-      --btn-primary-bg:  #7C5CC4;
-      --btn-primary-fg:  #FFFFFF;
-      --btn-ghost-fg:    #958F99;
-      --btn-ghost-hover: #1E1836;
-      --success:         #4ADE80;
-      --success-bg:      #052E16;
-      --error:           #F87171;
-      --error-bg:        #2D0A0A;
-      --shadow-sm:       0 1px 3px rgba(0,0,0,0.3);
-      --shadow-md:       0 4px 16px rgba(0,0,0,0.35);
-      --shadow-lg:       0 12px 40px rgba(0,0,0,0.45);
-    }
-
-    /* ════════════════════════════════════════════════════
-       RESET & BASE
-    ════════════════════════════════════════════════════ */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-
-    body {
-      font-family: var(--font-ui);
-      background: var(--bg);
-      color: var(--text-primary);
-      min-height: 100vh;
-      line-height: 1.6;
-      transition: background var(--transition), color var(--transition);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ════════════════════════════════════════════════════
-       TOOLBAR
-    ════════════════════════════════════════════════════ */
-    #toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 200;
-      background: var(--bg-toolbar);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      height: 54px;
-      padding: 0 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: background var(--transition), border-color var(--transition);
-    }
-
-    .tb-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .tb-logo-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .tb-logo-mark svg { width: 14px; height: 14px; }
-
-    .tb-wordmark {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.01em;
-    }
-
-    .tb-wordmark span {
-      color: var(--accent);
-    }
-
-    .tb-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tb-tag {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-tertiary);
-      padding: 3px 8px;
-      border: 1px solid var(--border);
-      border-radius: 100px;
-      display: none;
-    }
-
-    @media (min-width: 640px) { .tb-tag { display: inline-flex; } }
-
-    .theme-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-secondary);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all var(--transition);
-      outline: none;
-    }
-
-    .theme-btn:hover {
-      background: var(--btn-ghost-hover);
-      color: var(--accent);
-      border-color: var(--border-focus);
-    }
-
-    .theme-btn svg { width: 15px; height: 15px; }
-
-    /* ════════════════════════════════════════════════════
-       PAGE LAYOUT
-    ════════════════════════════════════════════════════ */
-    #page {
-      max-width: 740px;
-      margin: 0 auto;
-      padding: 56px 24px 100px;
-    }
-
-    @media (min-width: 640px) { #page { padding: 64px 32px 100px; } }
-
-    /* ════════════════════════════════════════════════════
-       HERO
-    ════════════════════════════════════════════════════ */
-    #hero {
-      margin-bottom: 48px;
-      animation: fadeUp 0.5s ease both;
-    }
-
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 16px;
-    }
-
-    .hero-eyebrow::before {
-      content: '';
-      display: block;
-      width: 20px;
-      height: 2px;
-      background: var(--accent);
-      border-radius: 2px;
-    }
-
-    .hero-title {
-      font-size: clamp(26px, 4.5vw, 38px);
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.03em;
-      line-height: 1.18;
-      margin-bottom: 14px;
-    }
-
-    .hero-sub {
-      font-size: 15px;
-      font-weight: 400;
-      color: var(--text-secondary);
-      line-height: 1.65;
-      max-width: 520px;
-    }
-
-    /* ════════════════════════════════════════════════════
-       CARD
-    ════════════════════════════════════════════════════ */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px;
-      box-shadow: var(--shadow-md);
-      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
-    }
-
-    @media (min-width: 640px) { .card { padding: 32px; } }
-
-    /* ════════════════════════════════════════════════════
-       INPUT SECTION
-    ════════════════════════════════════════════════════ */
-    #input-card {
-      margin-bottom: 20px;
-      animation: fadeUp 0.5s 0.08s ease both;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-icon {
-      position: absolute;
-      left: 14px;
-      color: var(--text-tertiary);
-      flex-shrink: 0;
-      pointer-events: none;
-    }
-
-    .input-icon svg { width: 16px; height: 16px; display: block; }
-
-    #url-input {
-      width: 100%;
-      height: 48px;
-      padding: 0 16px 0 42px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      outline: none;
-      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
-      -webkit-appearance: none;
-    }
-
-    #url-input::placeholder { color: var(--text-tertiary); font-family: var(--font-ui); font-size: 13px; }
-    #url-input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px var(--accent-dim); }
-
-    .input-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
-    }
-
-    .input-hint {
-      font-size: 12px;
-      color: var(--text-tertiary);
-    }
-
-    .example-link {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      cursor: pointer;
-      text-decoration: none;
-      background: none;
-      border: none;
-      padding: 0;
-      font-family: var(--font-ui);
-      transition: opacity var(--transition);
-    }
-
-    .example-link:hover { opacity: 0.75; }
-
-    /* ── Error / validation ── */
-    #error-msg {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--error-bg);
-      color: var(--error);
-      font-size: 13px;
-      font-weight: 500;
-      border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
-      animation: fadeIn 0.2s ease;
-    }
-
-    #error-msg.visible { display: flex; }
-
-    #error-msg svg { width: 14px; height: 14px; flex-shrink: 0; }
-
-    /* ── Generate button ── */
-    #btn-generate {
-      margin-top: 20px;
-      width: 100%;
-      height: 50px;
-      border: none;
-      border-radius: var(--radius-md);
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-fg);
-      font-family: var(--font-ui);
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      transition: all var(--transition);
-      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
-      outline: none;
-    }
-
-    #btn-generate:hover {
-      filter: brightness(1.1);
-      box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 45%, transparent);
-      transform: translateY(-1px);
-    }
-
-    #btn-generate:active { transform: translateY(0); filter: brightness(0.96); }
-
-    #btn-generate svg { width: 16px; height: 16px; }
-
-    /* ════════════════════════════════════════════════════
-       ACTION BUTTONS ROW
-    ════════════════════════════════════════════════════ */
-    #action-row {
-      display: none;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-      animation: fadeUp 0.35s ease both;
-    }
-
-    #action-row.visible { display: flex; }
-
-    .action-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 42px;
-      padding: 0 18px;
-      border-radius: var(--radius-md);
-      font-family: var(--font-ui);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1.5px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      transition: all var(--transition);
-      text-decoration: none;
-      white-space: nowrap;
-      outline: none;
-      flex-shrink: 0;
-    }
-
-    .action-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
-
-    .action-btn:hover {
-      background: var(--btn-ghost-hover);
-      border-color: var(--border-focus);
-      color: var(--accent);
-    }
-
-    .action-btn.primary-action {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .action-btn.primary-action:hover {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    /* Copy success state */
-    .action-btn.copy-success {
-      background: var(--success-bg) !important;
-      border-color: var(--success) !important;
-      color: var(--success) !important;
-    }
-
-    .portal-hint {
-      width: 100%;
-      font-size: 11px;
-      color: var(--text-tertiary);
-      padding-left: 2px;
-      margin-top: -4px;
-    }
-
-    /* ════════════════════════════════════════════════════
-       CODE OUTPUT PANEL
-    ════════════════════════════════════════════════════ */
-    #output-card {
-      display: none;
-      animation: fadeUp 0.4s ease both;
-    }
-
-    #output-card.visible { display: block; }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .panel-title {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .panel-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    .panel-lang {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-tertiary);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 100px;
-    }
-
-    /* Code viewer */
-    #code-viewer {
-      background: var(--bg-code);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 0;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* Mac-style traffic lights */
-    .code-topbar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-card);
-    }
-
-    .dot { width: 11px; height: 11px; border-radius: 50%; opacity: 0.7; }
-    .dot-r { background: #FF5F57; }
-    .dot-y { background: #FFBD2E; }
-    .dot-g { background: #28C840; }
-
-    .code-filename {
-      margin-left: 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-tertiary);
-    }
-
-    #code-pre {
-      margin: 0;
-      padding: 20px 22px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.72;
-      color: var(--text-code);
-      overflow-x: auto;
-      overflow-y: auto;
-      max-height: 560px;
-      white-space: pre;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    /* Scrollbar styling */
-    #code-pre::-webkit-scrollbar { width: 6px; height: 6px; }
-    #code-pre::-webkit-scrollbar-track { background: transparent; }
-    #code-pre::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-    #code-pre::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
-
-    /* ── Inline syntax colors (CSS only, no lib) ── */
-    .tok-comment { color: #9CA3AF; font-style: italic; }
-    .tok-string  { color: #B45309; }
-    [data-theme="dark"] .tok-string  { color: #FCD34D; }
-    .tok-keyword { color: var(--accent); font-weight: 600; }
-    .tok-builtin { color: #0891B2; }
-    [data-theme="dark"] .tok-builtin { color: #67E8F9; }
-    .tok-url     { color: #16A34A; }
-    [data-theme="dark"] .tok-url { color: #4ADE80; }
-    .tok-bang    { color: var(--accent); font-weight: 700; }
-
-    /* ════════════════════════════════════════════════════
-       EMPTY STATE
-    ════════════════════════════════════════════════════ */
-    #empty-state {
-      text-align: center;
-      padding: 52px 24px;
-      animation: fadeIn 0.4s ease;
-    }
-
-    .empty-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      background: var(--accent-dim);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 18px;
-      transition: background var(--transition);
-    }
-
-    .empty-icon svg { width: 26px; height: 26px; color: var(--accent); }
-
-    .empty-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 8px;
-    }
-
-    .empty-sub {
-      font-size: 13px;
-      color: var(--text-tertiary);
-      line-height: 1.6;
-      max-width: 300px;
-      margin: 0 auto;
-    }
-
-    .empty-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 28px;
-      text-align: left;
-      max-width: 320px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .step-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    .step-num {
-      flex-shrink: 0;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--accent-dim);
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 1px;
-    }
-
-    /* ════════════════════════════════════════════════════
-       FOOTER
-    ════════════════════════════════════════════════════ */
-    #footer {
-      margin-top: 72px;
-      text-align: center;
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      color: var(--text-tertiary);
-      animation: fadeIn 0.6s 0.2s ease both;
-    }
-
-    #footer span { color: var(--accent); font-weight: 600; }
-
-    /* ════════════════════════════════════════════════════
-       ANIMATIONS
-    ════════════════════════════════════════════════════ */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to   { opacity: 1; }
-    }
-
-    @keyframes pulse-glow {
-      0%, 100% { box-shadow: var(--shadow-md); }
-      50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), var(--shadow-md); }
-    }
-
-    .glow-once { animation: pulse-glow 0.8s ease; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArticleForge · Multi-Source Article Extractor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ═══ DESIGN TOKENS ═══ */
+:root {
+  --bg:          #0b0d13;
+  --surface:     #111420;
+  --surface2:    #181b28;
+  --surface3:    #1e2134;
+  --border:      #232638;
+  --border2:     #2c2f48;
+  --accent:      #4f7ef8;
+  --accent-glow: rgba(79,126,248,0.18);
+  --accent-soft: rgba(79,126,248,0.10);
+  --ds-color:    #38bdf8;
+  --ds-soft:     rgba(56,189,248,0.10);
+  --ds-border:   rgba(56,189,248,0.28);
+  --pa-color:    #fb923c;
+  --pa-soft:     rgba(251,146,60,0.10);
+  --pa-border:   rgba(251,146,60,0.28);
+  --text:        #dde1f0;
+  --text2:       #8f95b2;
+  --text3:       #52587a;
+  --green:       #34d399;
+  --green-soft:  rgba(52,211,153,0.10);
+  --red:         #f87171;
+  --red-soft:    rgba(248,113,113,0.08);
+  --code-bg:     #090b10;
+  --kw:          #c084fc;
+  --str:         #86efac;
+  --fn:          #7dd3fc;
+  --cm:          #3d4460;
+  --nm:          #fbbf24;
+  --r:  12px;
+  --r2: 8px;
+  --r3: 6px;
+  --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --sans: 'Inter', system-ui, sans-serif;
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+.light {
+  --bg:          #f5f7fc;
+  --surface:     #ffffff;
+  --surface2:    #eef0f8;
+  --surface3:    #e4e8f5;
+  --border:      #dde1f0;
+  --border2:     #c8cde6;
+  --accent:      #3b6fee;
+  --accent-glow: rgba(59,111,238,0.12);
+  --accent-soft: rgba(59,111,238,0.08);
+  --ds-color:    #0284c7;
+  --ds-soft:     rgba(2,132,199,0.08);
+  --ds-border:   rgba(2,132,199,0.25);
+  --pa-color:    #ea580c;
+  --pa-soft:     rgba(234,88,12,0.08);
+  --pa-border:   rgba(234,88,12,0.25);
+  --text:        #1a1d30;
+  --text2:       #52587a;
+  --text3:       #8f95b2;
+  --green:       #059669;
+  --green-soft:  rgba(5,150,105,0.08);
+  --red:         #dc2626;
+  --red-soft:    rgba(220,38,38,0.06);
+  --code-bg:     #eef0f8;
+  --kw:          #7c3aed;
+  --str:         #166534;
+  --fn:          #1e40af;
+  --cm:          #9ca3af;
+  --nm:          #b45309;
+}
+
+/* ═══ RESET ═══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.6;
+  transition:background .3s var(--ease),color .3s var(--ease);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══ HEADER ═══ */
+header{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:56px;
+  background:rgba(11,13,19,.88);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+  transition:background .3s var(--ease),border-color .3s var(--ease);
+}
+.light header{background:rgba(245,247,252,.9)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{
+  width:28px;height:28px;border-radius:7px;
+  background:linear-gradient(135deg,#4f7ef8,#a78bfa);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;
+  box-shadow:0 0 10px rgba(79,126,248,.35);
+}
+.brand-name{font-size:13.5px;font-weight:600;color:var(--text);letter-spacing:-.02em}
+.brand-name em{color:var(--text2);font-style:normal;font-weight:400}
+.header-right{display:flex;align-items:center;gap:8px}
+
+/* theme pill */
+.theme-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:20px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text2);font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .2s var(--ease);user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.theme-pill:hover{border-color:var(--accent);color:var(--text)}
+.theme-pill svg{width:13px;height:13px;flex-shrink:0}
+
+/* ═══ MAIN LAYOUT ═══ */
+main{max-width:800px;margin:0 auto;padding:44px 20px 88px}
+
+/* ═══ HERO ═══ */
+.hero{margin-bottom:32px}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:10px;
+}
+.hero-eyebrow::before{content:'';display:block;width:16px;height:1px;background:var(--accent);opacity:.7}
+.hero h1{
+  font-size:clamp(20px,3.8vw,28px);font-weight:600;
+  letter-spacing:-.03em;line-height:1.2;
+  color:var(--text);margin-bottom:7px;
+}
+.hero p{font-size:13.5px;color:var(--text2);max-width:520px;line-height:1.65}
+
+/* newspaper pills in hero */
+.hero-sources{
+  display:flex;align-items:center;gap:6px;
+  margin-top:14px;flex-wrap:wrap;
+}
+.source-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:14px;font-size:11px;font-weight:500;
+  border:1px solid;
+}
+.source-pill.ds{
+  background:var(--ds-soft);border-color:var(--ds-border);color:var(--ds-color);
+}
+.source-pill.pa{
+  background:var(--pa-soft);border-color:var(--pa-border);color:var(--pa-color);
+}
+
+/* ═══ CARD ═══ */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  transition:border-color .25s var(--ease),background .3s var(--ease);
+  overflow:hidden;
+}
+
+/* ═══ SECTION LABELS ═══ */
+.form-label{
+  font-size:11px;font-weight:500;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--text3);
+  margin-bottom:8px;display:block;
+}
+
+/* ═══ INPUT AREA ═══ */
+.input-card{margin-bottom:12px}
+.input-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;
+  border-bottom:1px solid var(--border);
+  gap:8px;flex-wrap:wrap;
+}
+.input-hint{font-size:12px;color:var(--text3)}
+
+/* URL stat badges row */
+.url-stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stat-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;font-family:var(--mono);
+  padding:2px 8px;border-radius:12px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text3);
+  transition:all .2s var(--ease);white-space:nowrap;
+}
+.stat-chip.active-total{
+  background:var(--green-soft);border-color:rgba(52,211,153,.3);color:var(--green);
+}
+.stat-chip.active-ds{
+  background:var(--ds-soft);border-color:var(--ds-border);color:var(--ds-color);
+}
+.stat-chip.active-pa{
+  background:var(--pa-soft);border-color:var(--pa-border);color:var(--pa-color);
+}
+textarea{
+  display:block;width:100%;
+  background:transparent;border:none;outline:none;
+  resize:vertical;min-height:120px;
+  padding:14px 16px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.85;
+  color:var(--text);
+  transition:color .3s var(--ease);
+}
+textarea::placeholder{color:var(--text3)}
+.input-card:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+
+/* ═══ OPTIONS ROW ═══ */
+.options-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:12px;
+}
+.option-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  padding:14px 16px;
+  transition:border-color .2s var(--ease),background .3s var(--ease);
+}
+.option-title{
+  font-size:11px;font-weight:500;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--text3);
+  margin-bottom:10px;
+}
+
+/* toggle group */
+.tog-group{display:flex;gap:6px;flex-wrap:wrap}
+.tog{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 11px;border-radius:6px;
+  font-size:12px;font-weight:500;font-family:var(--sans);
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text2);cursor:pointer;
+  transition:all .15s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.tog:hover{border-color:var(--border2);color:var(--text)}
+.tog.active{
+  background:var(--accent-soft);
+  border-color:rgba(79,126,248,.45);
+  color:var(--accent);
+}
+.tog svg{width:12px;height:12px;flex-shrink:0}
+
+/* ═══ ERROR ═══ */
+.error-strip{
+  display:none;align-items:center;gap:8px;
+  padding:10px 14px;border-radius:var(--r2);
+  background:var(--red-soft);
+  border:1px solid rgba(248,113,113,.22);
+  color:var(--red);font-size:13px;
+  margin-bottom:12px;
+  animation:pop .2s var(--ease);
+}
+.error-strip.show{display:flex}
+.error-strip svg{flex-shrink:0;width:14px;height:14px}
+
+/* ═══ ACTIONS ═══ */
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:none;cursor:pointer;font-family:var(--sans);
+  font-size:13.5px;font-weight:500;border-radius:var(--r2);
+  transition:all .18s var(--ease);white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-primary{
+  flex:1;min-width:160px;
+  padding:12px 22px;
+  background:linear-gradient(135deg,#4f7ef8,#6366f1);
+  color:#fff;
+  box-shadow:0 2px 12px rgba(79,126,248,.28);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 5px 22px rgba(79,126,248,.38)}
+.btn-primary:active{transform:translateY(0);box-shadow:0 1px 6px rgba(79,126,248,.2)}
+.btn-ghost{
+  padding:12px 16px;
+  background:var(--surface);
+  color:var(--text2);
+  border:1px solid var(--border);
+}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+
+/* ═══ OUTPUT ═══ */
+.output-wrap{
+  margin-top:30px;
+  display:none;
+  animation:pop .3s var(--ease);
+}
+.output-wrap.show{display:block}
+.output-label{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;flex-wrap:wrap;gap:8px;
+}
+.label-text{
+  font-size:11px;font-weight:500;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--text3);
+}
+
+/* output meta badges */
+.output-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.meta-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:12px;font-size:11px;
+  background:var(--surface2);border:1px solid var(--border);color:var(--text3);
+}
+
+/* code panel */
+.code-panel{
+  background:var(--code-bg);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+  transition:background .3s var(--ease),border-color .3s var(--ease);
+}
+.code-toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 14px;
+  border-bottom:1px solid var(--border);
+  background:rgba(255,255,255,.015);
+  gap:8px;
+}
+.light .code-toolbar{background:rgba(0,0,0,.02)}
+.lang-tag{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;font-family:var(--mono);color:var(--text3);
+}
+.lang-dot{width:7px;height:7px;border-radius:50%;background:#f59e0b;flex-shrink:0}
+
+/* copy button */
+.btn-copy{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 13px;border-radius:5px;
+  font-size:12px;font-weight:500;
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:1px solid rgba(79,126,248,.22);
+  cursor:pointer;font-family:var(--sans);
+  transition:all .18s var(--ease);
+  white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.btn-copy:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-copy.success{
+  background:var(--green-soft);
+  color:var(--green);
+  border-color:rgba(52,211,153,.3);
+}
+.btn-copy svg{width:12px;height:12px;flex-shrink:0}
+
+/* code scroll area */
+.code-scroll{
+  overflow-x:auto;overflow-y:auto;
+  max-height:500px;
+  padding:18px 20px;
+}
+.code-text{
+  font-family:var(--mono);
+  font-size:11.5px;line-height:1.85;
+  color:var(--text);
+  white-space:pre;
+  tab-size:4;
+}
+/* syntax */
+.kw{color:var(--kw)}
+.st{color:var(--str)}
+.fn{color:var(--fn)}
+.cm{color:var(--cm);font-style:italic}
+.nm{color:var(--nm)}
+
+/* ═══ DIVIDER ═══ */
+.divider{height:1px;background:var(--border);margin:36px 0;transition:background .3s var(--ease)}
+
+/* ═══ NAV CARDS ═══ */
+.nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav-card{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  text-decoration:none;
+  color:var(--text);
+  transition:all .2s var(--ease);
+}
+.nav-card:hover{
+  border-color:var(--accent);
+  transform:translateY(-2px);
+  box-shadow:0 6px 22px rgba(79,126,248,.1);
+}
+.nav-icon{
+  width:36px;height:36px;border-radius:9px;
+  background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;
+  border:1px solid var(--border2);
+}
+.nav-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nav-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-url{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-arrow{margin-left:auto;color:var(--text3);flex-shrink:0}
+.nav-arrow svg{width:13px;height:13px}
+
+/* section heading */
+.section-head{
+  font-size:11px;font-weight:500;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--text3);
+  margin-bottom:10px;
+}
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes pop{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ═══ MOBILE ═══ */
+@media(max-width:580px){
+  main{padding:28px 14px 64px}
+  header{padding:0 14px}
+  .nav-grid{grid-template-columns:1fr}
+  .btn-primary{min-width:0}
+  .options-row{grid-template-columns:1fr}
+  .code-scroll{max-height:340px;padding:12px 14px}
+  .code-text{font-size:11px}
+  .hero h1{font-size:20px}
+  .copy-label{display:none}
+}
+</style>
 </head>
 <body>
 
-  <!-- ═══ TOOLBAR ═══ -->
-  <header id="toolbar">
-    <div class="tb-logo">
-      <div class="tb-logo-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-        </svg>
+<!-- ═══ HEADER ═══ -->
+<header>
+  <a class="brand" href="#">
+    <div class="brand-mark">📰</div>
+    <div class="brand-name">Article<em>Forge</em></div>
+  </a>
+  <div class="header-right">
+    <button class="theme-pill" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle theme">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <span id="themeLabel">Light</span>
+    </button>
+  </div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">Article → Google Colab</div>
+    <h1>Generate your extraction script</h1>
+    <p>Paste article URLs from The Daily Star or Prothom Alo. Get a ready-to-run Colab script that scrapes, cleans, and exports your articles.</p>
+    <div class="hero-sources">
+      <span class="source-pill ds">🌐 The Daily Star · English</span>
+      <span class="source-pill pa">🗞 Prothom Alo · বাংলা</span>
+    </div>
+  </div>
+
+  <!-- URL Input -->
+  <div class="card input-card" id="inputCard">
+    <div class="input-topbar">
+      <span class="input-hint">Paste URLs — one per line or comma-separated</span>
+      <div class="url-stats">
+        <span class="stat-chip" id="chipTotal">0 URLs</span>
+        <span class="stat-chip" id="chipDS" style="display:none">DS: 0</span>
+        <span class="stat-chip" id="chipPA" style="display:none">PA: 0</span>
       </div>
-      <span class="tb-wordmark">Colab<span>Gen</span></span>
     </div>
-    <div class="tb-right">
-      <span class="tb-tag">Study Utility</span>
-      <button class="theme-btn" id="btn-theme" aria-label="Toggle theme" title="Toggle theme">
-        <!-- moon shown in light mode -->
-        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-        <!-- sun shown in dark mode -->
-        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
-          <circle cx="12" cy="12" r="5"/>
-          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-        </svg>
-      </button>
+    <textarea id="urlInput"
+      placeholder="https://www.thedailystar.net/opinion/editorial/example&#10;https://www.prothomalo.com/bangladesh/example"
+      oninput="onInput()" spellcheck="false"></textarea>
+  </div>
+
+  <!-- Error -->
+  <div class="error-strip" id="errorStrip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="errorMsg">Enter at least one valid Daily Star or Prothom Alo article URL.</span>
+  </div>
+
+  <!-- Options -->
+  <div class="options-row">
+    <div class="option-card">
+      <div class="option-title">Output Format</div>
+      <div class="tog-group" id="fmtGroup">
+        <button class="tog" onclick="setFmt('txt')" id="fmt-txt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          TXT only
+        </button>
+        <button class="tog" onclick="setFmt('pdf')" id="fmt-pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="9" y2="21"/><path d="M9 15h3a3 3 0 0 0 0-6H9v6z"/></svg>
+          PDF only
+        </button>
+        <button class="tog active" onclick="setFmt('both')" id="fmt-both">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          TXT + PDF
+        </button>
+      </div>
     </div>
-  </header>
+    <div class="option-card">
+      <div class="option-title">Processing Mode</div>
+      <div class="tog-group" id="modeGroup">
+        <button class="tog active" onclick="setMode('auto')" id="mode-auto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          Auto-detect
+        </button>
+        <button class="tog" onclick="setMode('retry')" id="mode-retry">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.1"/></svg>
+          +Retry logic
+        </button>
+      </div>
+    </div>
+  </div>
 
-  <!-- ═══ PAGE ═══ -->
-  <main id="page">
+  <!-- Buttons -->
+  <div class="actions">
+    <button class="btn btn-primary" onclick="generate()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Generate Colab Script
+    </button>
+    <button class="btn btn-ghost" onclick="clearAll()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Clear
+    </button>
+  </div>
 
-    <!-- HERO -->
-    <section id="hero">
-      <p class="hero-eyebrow">Grammar · Scraper · Colab</p>
-      <h1 class="hero-title">Colab Code Generator</h1>
-      <p class="hero-sub">Paste any news article link. Instantly get a ready-to-run Google Colab Python script that scrapes, processes, and highlights verb phrases for grammar study.</p>
-    </section>
-
-    <!-- INPUT CARD -->
-    <div class="card" id="input-card">
-      <label class="field-label" for="url-input">Article URL</label>
-
-      <div class="input-wrap">
-        <span class="input-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+  <!-- Output -->
+  <div class="output-wrap" id="outputWrap">
+    <div class="divider" style="margin:26px 0 20px"></div>
+    <div class="output-label">
+      <span class="label-text">Generated Script</span>
+      <div class="output-meta" id="outputMeta"></div>
+    </div>
+    <div class="code-panel">
+      <div class="code-toolbar">
+        <div class="lang-tag">
+          <div class="lang-dot"></div>
+          python · google colab
+        </div>
+        <button class="btn-copy" id="copyBtn" onclick="copyCode()">
+          <svg id="copyIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
           </svg>
-        </span>
-        <input
-          type="url"
-          id="url-input"
-          placeholder="https://www.thedailystar.net/..."
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-        />
+          <span class="copy-label">Copy Code</span>
+        </button>
       </div>
-
-      <div class="input-meta">
-        <span class="input-hint">Paste a full article URL from any news site</span>
-        <button class="example-link" id="btn-example" type="button">Use example</button>
-      </div>
-
-      <!-- Error message -->
-      <div id="error-msg" role="alert">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        <span id="error-text">Please enter a valid URL.</span>
-      </div>
-
-      <!-- Generate button -->
-      <button id="btn-generate" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="5 3 19 12 5 21 5 3"/>
-        </svg>
-        Generate Colab Code
-      </button>
-    </div>
-
-    <!-- ACTION BUTTONS ROW -->
-    <div id="action-row">
-      <!-- Copy Code -->
-      <button class="action-btn primary-action" id="btn-copy" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-        </svg>
-        <span id="copy-label">Copy Code</span>
-      </button>
-
-      <!-- Open Google Colab -->
-      <a class="action-btn" id="btn-colab" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-          <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-        </svg>
-        Open Google Colab
-      </a>
-
-      <!-- Open Reading Portal (placeholder) -->
-      <a class="action-btn" id="btn-portal" href="https://plabonkumersarker.github.io/news.reading/" target="_blank" rel="noopener noreferrer">
-      <button class="action-btn" id="btn-portal" type="button" title="Study reader portal — coming soon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-        </svg>
-        Open Reading Portal
-      </button>
-      </a>
-
-      <p class="portal-hint">Reading Portal connects your article link to the grammar study reader — launching soon.</p>
-    </div>
-
-    <!-- OUTPUT CARD -->
-    <div class="card" id="output-card">
-      <div class="panel-header">
-        <p class="panel-title">
-          <span class="panel-dot"></span>
-          Generated Code
-        </p>
-        <span class="panel-lang">Python · Google Colab</span>
-      </div>
-
-      <!-- Empty state (shown before generation) -->
-      <div id="empty-state">
-        <div class="empty-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-          </svg>
-        </div>
-        <p class="empty-title">Your code will appear here</p>
-        <p class="empty-sub">Paste an article URL above and click Generate to create your Colab script.</p>
-        <div class="empty-steps">
-          <div class="step-item"><span class="step-num">1</span><span>Paste a news article URL in the field above</span></div>
-          <div class="step-item"><span class="step-num">2</span><span>Click <strong>Generate Colab Code</strong></span></div>
-          <div class="step-item"><span class="step-num">3</span><span>Copy the code and paste it into Google Colab</span></div>
-          <div class="step-item"><span class="step-num">4</span><span>Run all cells — your verb-highlighted .txt downloads automatically</span></div>
-        </div>
-      </div>
-
-      <!-- Code viewer (hidden until generation) -->
-      <div id="code-viewer" style="display:none">
-        <div class="code-topbar">
-          <span class="dot dot-r"></span>
-          <span class="dot dot-y"></span>
-          <span class="dot dot-g"></span>
-          <span class="code-filename">colab_script.py</span>
-        </div>
-        <pre id="code-pre"></pre>
+      <div class="code-scroll">
+        <div class="code-text" id="codeDisplay"></div>
       </div>
     </div>
+  </div>
 
-    <!-- FOOTER -->
-    <footer id="footer">
-      <span>Study Utility</span> &nbsp;·&nbsp; Colab Code Generator &nbsp;·&nbsp; Grammar NLP Tool
-    </footer>
+  <!-- Divider + Nav -->
+  <div class="divider"></div>
+  <div class="section-head">Quick Access</div>
+  <div class="nav-grid">
+    <a class="nav-card" href="https://colab.research.google.com/" target="_blank" rel="noopener">
+      <div class="nav-icon">🔬</div>
+      <div class="nav-info">
+        <div class="nav-title">Google Colab</div>
+        <div class="nav-url">colab.research.google.com</div>
+      </div>
+      <div class="nav-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+    </a>
+    <a class="nav-card" href="https://plabonkumersarker.github.io/news.reading/" target="_blank" rel="noopener">
+      <div class="nav-icon">📖</div>
+      <div class="nav-info">
+        <div class="nav-title">Reading Portal</div>
+        <div class="nav-url">plabonkumersarker.github.io</div>
+      </div>
+      <div class="nav-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+    </a>
+  </div>
 
-  </main>
+</main>
 
-  <script>
-    /* ════════════════════════════════════════════════════
-       CONSTANTS & ELEMENTS
-    ════════════════════════════════════════════════════ */
-    const ROOT        = document.documentElement;
-    const btnTheme    = document.getElementById('btn-theme');
-    const iconMoon    = document.getElementById('icon-moon');
-    const iconSun     = document.getElementById('icon-sun');
-    const urlInput    = document.getElementById('url-input');
-    const btnGenerate = document.getElementById('btn-generate');
-    const btnExample  = document.getElementById('btn-example');
-    const errorMsg    = document.getElementById('error-msg');
-    const errorText   = document.getElementById('error-text');
-    const actionRow   = document.getElementById('action-row');
-    const outputCard  = document.getElementById('output-card');
-    const emptyState  = document.getElementById('empty-state');
-    const codeViewer  = document.getElementById('code-viewer');
-    const codePre     = document.getElementById('code-pre');
-    const btnCopy     = document.getElementById('btn-copy');
-    const copyLabel   = document.getElementById('copy-label');
-    const btnPortal   = document.getElementById('btn-portal');
+<script>
+// ═══ GLOBALS ═══
+var RAW_CODE = '';
+var currentFmt  = 'both';   // 'txt' | 'pdf' | 'both'
+var currentMode = 'auto';   // 'auto' | 'retry'
 
-    const EXAMPLE_URL = 'https://www.thedailystar.net/opinion/views/macro-mirror/news/bangladesh-banks-independence-and-the-politics-transition-4119176';
-
-    let generatedCode = '';
-
-    /* ════════════════════════════════════════════════════
-       THEME
-    ════════════════════════════════════════════════════ */
-    function applyTheme(t) {
-      ROOT.setAttribute('data-theme', t);
-      localStorage.setItem('ccg-theme', t);
-      if (t === 'dark') {
-        iconMoon.style.display = 'none';
-        iconSun.style.display  = 'block';
-      } else {
-        iconMoon.style.display = 'block';
-        iconSun.style.display  = 'none';
-      }
-    }
-
-    applyTheme(localStorage.getItem('ccg-theme') || 'light');
-    btnTheme.addEventListener('click', () => {
-      applyTheme(ROOT.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
-
-    /* ════════════════════════════════════════════════════
-       EXAMPLE LINK
-    ════════════════════════════════════════════════════ */
-    btnExample.addEventListener('click', () => {
-      urlInput.value = EXAMPLE_URL;
-      urlInput.dispatchEvent(new Event('input'));
-      hideError();
-    });
-
-    /* ════════════════════════════════════════════════════
-       VALIDATION
-    ════════════════════════════════════════════════════ */
-    function showError(msg) {
-      errorText.textContent = msg;
-      errorMsg.classList.add('visible');
-      urlInput.style.borderColor = 'var(--error)';
-    }
-
-    function hideError() {
-      errorMsg.classList.remove('visible');
-      urlInput.style.borderColor = '';
-    }
-
-    urlInput.addEventListener('input', hideError);
-
-    function parseUrlSafe(raw) {
-      try {
-        const u = new URL(raw.trim());
-        if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
-        return u;
-      } catch (_) { return null; }
-    }
-
-    /* ════════════════════════════════════════════════════
-       CODE TEMPLATE
-       Note: USER_URL_HERE and USER_REFERER_HERE are
-       replaced dynamically at generation time.
-    ════════════════════════════════════════════════════ */
-    function buildCode(userUrl, referer) {
-      // The template is defined as a JS string.
-      // Triple-quoted Python strings are safe here (no backticks).
-      const tpl =
-`# STEP 1 — Install
-!pip install -q requests beautifulsoup4 lxml spacy
-!python -m spacy download en_core_web_sm
-
-# STEP 2 — Run
-import requests
-from bs4 import BeautifulSoup
-import re
-from datetime import datetime
-from google.colab import files
-import spacy
-
-# Load English NLP model
-nlp = spacy.load("en_core_web_sm")
-
-# ✏️ Paste your link here
-URL = "` + userUrl + `"
-
-headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
-    "Referer": "` + referer + `"
+// ═══ THEME ═══
+(function(){
+  if(localStorage.getItem('af-theme')==='light') setLight(false);
+})();
+function setLight(save){
+  document.documentElement.classList.add('light');
+  document.getElementById('themeLabel').textContent='Dark';
+  var ic=document.getElementById('themeIcon');
+  ic.innerHTML='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  ic.setAttribute('fill','currentColor');ic.setAttribute('stroke','none');
+  if(save) localStorage.setItem('af-theme','light');
+}
+function setDark(save){
+  document.documentElement.classList.remove('light');
+  document.getElementById('themeLabel').textContent='Light';
+  var ic=document.getElementById('themeIcon');
+  ic.setAttribute('fill','none');ic.setAttribute('stroke','currentColor');
+  ic.innerHTML='<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  if(save) localStorage.setItem('af-theme','dark');
+}
+function toggleTheme(){
+  if(document.documentElement.classList.contains('light')) setDark(true);
+  else setLight(true);
 }
 
-# -----------------------------
-# Helper: highlight verb phrases + infinitives
-# -----------------------------
-def highlight_verbs_and_infinitives(text):
-    doc = nlp(text)
-    spans = []
+// ═══ OPTION TOGGLES ═══
+function setFmt(v){
+  currentFmt=v;
+  ['txt','pdf','both'].forEach(function(k){
+    document.getElementById('fmt-'+k).classList.toggle('active',k===v);
+  });
+}
+function setMode(v){
+  currentMode=v;
+  ['auto','retry'].forEach(function(k){
+    document.getElementById('mode-'+k).classList.toggle('active',k===v);
+  });
+}
 
-    # 1) Capture infinitives: "to + VERB"
-    for i in range(len(doc) - 1):
-        if doc[i].lower_ == "to" and doc[i+1].pos_ == "VERB":
-            spans.append((doc[i].idx, doc[i+1].idx + len(doc[i+1].text), "INF"))
+// ═══ URL PARSING ═══
+var DS_RE = /^https?:\/\/(www\.)?thedailystar\.net\/.{4,}/;
+var PA_RE = /^https?:\/\/(www\.)?prothomalo\.com\/.{4,}/;
 
-    # 2) Capture auxiliary + main verb phrases
-    # Example: has been working / is trying / will go
-    for token in doc:
-        if token.pos_ == "VERB":
-            start = token.idx
-            end = token.idx + len(token.text)
+function classifyUrl(u){
+  if(DS_RE.test(u)) return 'ds';
+  if(PA_RE.test(u)) return 'pa';
+  return null;
+}
 
-            # Include left-side auxiliaries / negation / particles if closely attached
-            left_tokens = []
-            for left in token.lefts:
-                if left.dep_ in {"aux", "auxpass", "neg"} or left.pos_ == "AUX":
-                    left_tokens.append(left)
+function parseUrls(raw){
+  return raw.split(/[\n,]+/)
+    .map(function(s){return s.trim();})
+    .filter(function(s){return classifyUrl(s)!==null;});
+}
 
-            if left_tokens:
-                leftmost = min(left_tokens, key=lambda t: t.i)
-                start = leftmost.idx
+function onInput(){
+  var raw=document.getElementById('urlInput').value;
+  var all=raw.split(/[\n,]+/).map(function(s){return s.trim();}).filter(Boolean);
+  var valid=all.filter(function(s){return classifyUrl(s)!==null;});
+  var ds=valid.filter(function(s){return classifyUrl(s)==='ds';});
+  var pa=valid.filter(function(s){return classifyUrl(s)==='pa';});
 
-            # If this verb is already covered by an infinitive span, skip standalone phrase overlap later
-            spans.append((start, end, "VERB"))
+  var chipTotal=document.getElementById('chipTotal');
+  var chipDS=document.getElementById('chipDS');
+  var chipPA=document.getElementById('chipPA');
 
-    # 3) Merge overlapping spans intelligently
-    spans = sorted(spans, key=lambda x: (x[0], -(x[1]-x[0])))
+  chipTotal.textContent=valid.length===0?'0 URLs':valid.length+' URL'+(valid.length>1?'s':'');
+  chipTotal.className='stat-chip'+(valid.length>0?' active-total':'');
 
-    merged = []
-    for s in spans:
-        if not merged:
-            merged.append(s)
-        else:
-            last = merged[-1]
-            # overlap or touching
-            if s[0] <= last[1]:
-                # extend to larger end
-                merged[-1] = (last[0], max(last[1], s[1]), last[2])
-            else:
-                merged.append(s)
+  if(ds.length>0){
+    chipDS.textContent='Daily Star: '+ds.length;
+    chipDS.className='stat-chip active-ds';
+    chipDS.style.display='';
+  } else { chipDS.style.display='none'; }
 
-    # 4) Rebuild text with [ ... ]
-    result = []
-    last_idx = 0
+  if(pa.length>0){
+    chipPA.textContent='Prothom Alo: '+pa.length;
+    chipPA.className='stat-chip active-pa';
+    chipPA.style.display='';
+  } else { chipPA.style.display='none'; }
 
-    for start, end, _ in merged:
-        result.append(text[last_idx:start])
-        result.append("[" + text[start:end] + "]")
-        last_idx = end
+  if(valid.length>0) document.getElementById('errorStrip').classList.remove('show');
+}
 
-    result.append(text[last_idx:])
-    return "".join(result)
+function clearAll(){
+  document.getElementById('urlInput').value='';
+  onInput();
+  document.getElementById('outputWrap').classList.remove('show');
+  document.getElementById('errorStrip').classList.remove('show');
+  RAW_CODE='';
+}
 
-# -----------------------------
-# Step A — Fetch article
-# -----------------------------
-response = requests.get(URL, headers=headers, timeout=15)
-response.raise_for_status()
-soup = BeautifulSoup(response.text, "lxml")
+// ═══ GENERATE ═══
+function generate(){
+  var urls=parseUrls(document.getElementById('urlInput').value);
+  if(!urls.length){
+    document.getElementById('errorMsg').textContent='Enter at least one valid Daily Star or Prothom Alo article URL.';
+    document.getElementById('errorStrip').classList.add('show');
+    return;
+  }
+  document.getElementById('errorStrip').classList.remove('show');
 
-# Extract fields
-title = soup.select_one("h1").get_text(strip=True) if soup.select_one("h1") else "N/A"
+  var ds=urls.filter(function(u){return classifyUrl(u)==='ds';});
+  var pa=urls.filter(function(u){return classifyUrl(u)==='pa';});
 
-author = soup.select_one(".author-name, .byline, [class*='author']")
-author = author.get_text(strip=True) if author else "N/A"
+  RAW_CODE = urls.length===1 ? buildSingle(urls[0], classifyUrl(urls[0])) : buildBatch(urls, ds, pa);
 
-date = soup.select_one("time, .publish-time, [class*='date']")
-date = date.get_text(strip=True) if date else "N/A"
+  document.getElementById('codeDisplay').innerHTML=highlight(RAW_CODE);
 
-# Extract body
-body_div = soup.select_one("div.content-details, div.article-body, div.article-content, article")
-paragraphs = body_div.find_all(["p", "h2", "h3"]) if body_div else soup.find_all("p")
+  // output meta badges
+  var meta=document.getElementById('outputMeta');
+  meta.innerHTML='';
+  if(ds.length>0) meta.innerHTML+='<span class="meta-badge" style="color:var(--ds-color);background:var(--ds-soft);border-color:var(--ds-border)">DS: '+ds.length+'</span>';
+  if(pa.length>0) meta.innerHTML+='<span class="meta-badge" style="color:var(--pa-color);background:var(--pa-soft);border-color:var(--pa-border)">PA: '+pa.length+'</span>';
+  var fmtLabel={txt:'TXT only',pdf:'PDF only',both:'TXT + PDF'}[currentFmt];
+  meta.innerHTML+='<span class="meta-badge">'+fmtLabel+'</span>';
 
-raw_paragraphs = []
-for p in paragraphs:
-    txt = p.get_text(" ", strip=True)
-    if len(txt) > 30:
-        raw_paragraphs.append(txt)
+  var wrap=document.getElementById('outputWrap');
+  wrap.classList.add('show');
+  setTimeout(function(){wrap.scrollIntoView({behavior:'smooth',block:'start'});},80);
+}
 
-body = "\\n\\n".join(raw_paragraphs)
+// ═══ COPY ═══
+function copyCode(){
+  if(!RAW_CODE) return;
+  var btn=document.getElementById('copyBtn');
+  function showSuccess(){
+    btn.classList.add('success');
+    btn.querySelector('.copy-label').textContent='Copied!';
+    btn.querySelector('svg').innerHTML='<polyline points="20 6 9 17 4 12"/>';
+    setTimeout(function(){
+      btn.classList.remove('success');
+      btn.querySelector('.copy-label').textContent='Copy Code';
+      btn.querySelector('svg').innerHTML='<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>';
+    },2500);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(RAW_CODE).then(showSuccess).catch(function(){fallbackCopy();});
+  } else { fallbackCopy(); }
+  function fallbackCopy(){
+    var el=document.createElement('textarea');
+    el.value=RAW_CODE;
+    el.style.cssText='position:fixed;left:-9999px;top:-9999px;opacity:0;';
+    el.setAttribute('readonly','');
+    document.body.appendChild(el);
+    el.focus();el.select();el.setSelectionRange(0,99999);
+    var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+    document.body.removeChild(el);
+    if(ok) showSuccess();
+  }
+}
 
-# -----------------------------
-# Step B — Highlight verbs & infinitives paragraph by paragraph
-# -----------------------------
-processed_paragraphs = []
-for para in raw_paragraphs:
-    processed_paragraphs.append(highlight_verbs_and_infinitives(para))
+// ═══════════════════════════════════════════════
+// CODE GENERATION
+// ═══════════════════════════════════════════════
 
-processed_body = "\\n\\n".join(processed_paragraphs)
+function getDepsLine(needBangla){
+  var base='!pip install -q weasyprint requests beautifulsoup4 lxml';
+  if(needBangla) return base;           // no spacy for Bangla
+  return base+' spacy';
+}
 
-# -----------------------------
-# Step C — Build txt content
-# -----------------------------
-sep = "=" * 70
-content = f"""
-{sep}
-TITLE   : {title}
-AUTHOR  : {author}
-DATE    : {date}
-SOURCE  : {URL}
-SCRAPED : {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-MODE    : Verb phrases + infinitives highlighted as [ ... ]
-{sep}
+function getInstallBlock(dsCount, paCount, fmt){
+  var lines=[];
+  lines.push('# ── Install dependencies ────────────────────────────');
+  var deps='!pip install -q weasyprint requests beautifulsoup4 lxml';
+  if(dsCount>0) deps+=' spacy';
+  lines.push(deps);
+  if(dsCount>0) lines.push('!python -m spacy download en_core_web_sm -q');
+  if(paCount>0 && fmt!=='txt'){
+    lines.push('');
+    lines.push('# ── Download Noto Sans Bengali font for PDF rendering ─');
+    lines.push('import urllib.request, os');
+    lines.push('FONT_PATH = "/usr/share/fonts/NotoSansBengali-Regular.ttf"');
+    lines.push('if not os.path.exists(FONT_PATH):');
+    lines.push('    urllib.request.urlretrieve(');
+    lines.push('        "https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansBengali/NotoSansBengali-Regular.ttf",');
+    lines.push('        FONT_PATH)');
+    lines.push('    print("✓ Noto Sans Bengali font downloaded")');
+  }
+  return lines.join('\n');
+}
 
-{processed_body}
-"""
+function getImportBlock(dsCount, paCount, fmt){
+  var lines=[];
+  lines.push('import requests, re, time, os');
+  lines.push('from bs4 import BeautifulSoup');
+  lines.push('from google.colab import files');
+  if(fmt!=='txt') lines.push('from weasyprint import HTML');
+  if(dsCount>0)   lines.push('import spacy');
+  lines.push('');
+  if(dsCount>0){
+    lines.push('nlp = spacy.load("en_core_web_sm")');
+  }
+  return lines.join('\n');
+}
 
-# -----------------------------
-# Step D — Save & download
-# -----------------------------
-filename_base = re.sub(r'[^\\w\\s]', '', title)[:60].strip().replace(" ", "_")
-filename = filename_base + "_verbs_marked.txt"
+function getHeadersBlock(){
+  return [
+    'HEADERS_DS = {',
+    '    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",',
+    '    "Referer": "https://www.thedailystar.net/"',
+    '}',
+    'HEADERS_PA = {',
+    '    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",',
+    '    "Accept": "text/html,application/xhtml+xml",',
+    '    "Accept-Language": "bn-BD,bn;q=0.9,en;q=0.8"',
+    '}'
+  ].join('\n');
+}
 
-with open(filename, "w", encoding="utf-8") as f:
-    f.write(content)
+function getRetryFetch(withRetry){
+  if(!withRetry){
+    return [
+      'def fetch_url(url, headers, timeout=20):',
+      '    r = requests.get(url, headers=headers, timeout=timeout)',
+      '    r.raise_for_status()',
+      '    return r'
+    ].join('\n');
+  }
+  return [
+    'def fetch_url(url, headers, timeout=20, retries=3):',
+    '    for attempt in range(1, retries + 1):',
+    '        try:',
+    '            r = requests.get(url, headers=headers, timeout=timeout)',
+    '            r.raise_for_status()',
+    '            return r',
+    '        except Exception as e:',
+    '            if attempt == retries:',
+    '                raise',
+    '            print(f"   ⚠️  Retry {attempt}/{retries}: {e}")',
+    '            time.sleep(2 ** attempt)'
+  ].join('\n');
+}
 
-print(f"✅ Done! Downloading: {filename}")
-files.download(filename)`;
+function getExtractDS(){
+  return [
+    '# ── Daily Star extractor (English) ──────────────────',
+    'def extract_ds(soup):',
+    '    title_el = soup.select_one("h1")',
+    '    title = title_el.get_text(strip=True) if title_el else "Untitled"',
+    '',
+    '    # Remove noise nodes',
+    '    for sel in ["script","style",".related-news",".editor-pick",',
+    '                ".newsletter",".social-share","[class*=recommend]",',
+    '                ".ad",".advertisement","aside","nav","footer"]:',
+    '        for el in soup.select(sel): el.decompose()',
+    '',
+    '    body = soup.select_one("div.content-details, div.article-body, div.article-content, article")',
+    '    paras = body.find_all(["p","h2","h3"]) if body else soup.find_all("p")',
+    '    raw = [p.get_text(" ", strip=True) for p in paras if len(p.get_text(strip=True)) > 12]',
+    '',
+    '    JUNK_DS = ["Follow The Daily Star","To contribute your article","Editor\'s Pick",',
+    '               "Related News","Subscribe to","Newsletter","thedailystar.net/","Also Read"]',
+    '    cleaned = []',
+    '    for p in raw:',
+    '        if any(j in p for j in JUNK_DS): continue',
+    '        if len(p) < 40 and not p.endswith((".",  "?", "!", \'"\', "\'")): continue',
+    '        cleaned.append(p)',
+    '',
+    '    # Author bio from tail paragraphs',
+    '    bio_parts = []',
+    '    while cleaned:',
+    '        last = cleaned[-1]',
+    '        if len(last) < 350 and re.search(',
+    '                r"(is an? |author\'s own|views expressed|director|professor|researcher|economist)",',
+    '                last, re.IGNORECASE):',
+    '            bio_parts.insert(0, cleaned.pop())',
+    '        else: break',
+    '    if bio_parts:',
+    '        author = " ".join(bio_parts).strip()',
+    '    else:',
+    '        a_el = soup.select_one(".author-name,.byline,[class*=author]")',
+    '        author = a_el.get_text(strip=True) if a_el else "Unknown Author"',
+    '',
+    '    doc = nlp(" ".join(cleaned))',
+    '    sentences = [s.text.strip() for s in doc.sents if s.text.strip()]',
+    '    return title, author, sentences, "en"'
+  ].join('\n');
+}
 
-      return tpl;
+function getExtractPA(){
+  return [
+    '# ── Prothom Alo extractor (বাংলা) ───────────────────',
+    'def extract_pa(soup):',
+    '    title_el = soup.select_one("h1")',
+    '    title = title_el.get_text(strip=True) if title_el else "শিরোনামহীন"',
+    '',
+    '    # Remove noise nodes',
+    '    for sel in ["script","style",".related-stories",".related-news",',
+    '                ".ad",".advertisement","aside","nav","footer",',
+    '                "[class*=social]","[class*=share]","[class*=suggest]",',
+    '                "[class*=newsletter]","[class*=promo]"]:',
+    '        for el in soup.select(sel): el.decompose()',
+    '',
+    '    body = soup.select_one(',
+    '        "div.story-content, div.article-body, div[class*=\'story\'], article, main")',
+    '    paras = body.find_all(["p","h2","h3"]) if body else soup.find_all("p")',
+    '    raw = [p.get_text(" ", strip=True) for p in paras if len(p.get_text(strip=True)) > 6]',
+    '',
+    '    JUNK_PA = ["প্রথম আলো","আরও পড়ুন","সর্বশেষ","সর্বাধিক","ফলো করুন",',
+    '               "শেয়ার করুন","সাবস্ক্রাইব","Advertisement","prothomalo.com"]',
+    '    cleaned = []',
+    '    for p in raw:',
+    '        if any(j in p for j in JUNK_PA): continue',
+    '        if len(p) < 15: continue',
+    '        cleaned.append(p)',
+    '',
+    '    a_el = soup.select_one("[class*=author],[class*=reporter],[class*=byline]")',
+    '    author = a_el.get_text(strip=True) if a_el else ""',
+    '',
+    '    # Keep paragraph structure for Bangla (no spacy sentence split)',
+    '    return title, author, cleaned, "bn"'
+  ].join('\n');
+}
+
+function getDispatch(){
+  return [
+    '# ── Auto-detect and dispatch ─────────────────────────',
+    'def detect_source(url):',
+    '    if "thedailystar.net" in url: return "ds"',
+    '    if "prothomalo.com"   in url: return "pa"',
+    '    return "unknown"',
+    '',
+    'def process_url(url, index, total):',
+    '    src = detect_source(url)',
+    '    print(f"\\n[{index}/{total}] ⏳ Fetching ({src.upper()}): {url[:70]}")',
+    '    if src == "ds":',
+    '        r = fetch_url(url, HEADERS_DS)',
+    '        r.encoding = "utf-8"',
+    '        soup = BeautifulSoup(r.text, "lxml")',
+    '        return extract_ds(soup)',
+    '    elif src == "pa":',
+    '        r = fetch_url(url, HEADERS_PA)',
+    '        r.encoding = "utf-8"',
+    '        soup = BeautifulSoup(r.text, "lxml")',
+    '        return extract_pa(soup)',
+    '    else:',
+    '        raise ValueError(f"Unsupported source: {url}")'
+  ].join('\n');
+}
+
+function getTxtBuilder(){
+  return [
+    '# ── TXT builder ─────────────────────────────────────',
+    'def build_txt(title, author, segments, lang):',
+    '    lines = [title]',
+    '    if author: lines.append(f"\\t— {author}")',
+    '    lines.append("")',
+    '    for seg in segments:',
+    '        lines.append(seg)',
+    '        lines.append("")',
+    '    return "\\n".join(lines)',
+  ].join('\n');
+}
+
+function getPdfBuilder(fmt){
+  if(fmt==='txt') return '';
+  return [
+    '# ── PDF builder ─────────────────────────────────────',
+    'def build_pdf(title, author, segments, lang, pdf_path):',
+    '    if lang == "bn":',
+    '        # Bangla: use Noto Sans Bengali for perfect Unicode rendering',
+    '        font_face = """',
+    '        @font-face {',
+    '          font-family: "NotoSansBengali";',
+    '          src: url("/usr/share/fonts/NotoSansBengali-Regular.ttf") format("truetype");',
+    '        }',
+    '        """',
+    '        body_font = \'"NotoSansBengali", sans-serif\'',
+    '        dir_attr  = \'dir="ltr" lang="bn"\'',
+    '    else:',
+    '        font_face = \'@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap");\'',
+    '        body_font = \'"Open Sans", sans-serif\'',
+    '        dir_attr  = \'lang="en"\'',
+    '',
+    '    segs_html = "".join(f\'<p class="seg">{s}</p>\' for s in segments)',
+    '    html = f"""<!DOCTYPE html>',
+    '<html {dir_attr}><head><meta charset="UTF-8"><style>',
+    '{font_face}',
+    '@page {{ size: A4; margin: 22mm 20mm; }}',
+    'body {{ font-family: {body_font}; color: #111; margin:0; padding:0; }}',
+    'h1   {{ font-size: 17px; font-weight: 700; margin-bottom: 5px; line-height:1.3; }}',
+    '.by  {{ font-size: 11px; color: #555; margin-bottom: 28px; }}',
+    '.seg {{ font-size: 13.5px; line-height: 1.7; margin-bottom: 18px; text-align: justify; }}',
+    '</style></head><body>',
+    '<h1>{title}</h1>',
+    '<div class="by">— {author}</div>',
+    '{segs_html}',
+    '</body></html>"""',
+    '    HTML(string=html).write_pdf(pdf_path)',
+  ].join('\n');
+}
+
+function getSafeName(){
+  return [
+    'def safe_name(title, author="", max_len=85):',
+    '    # Strip characters that are illegal in filenames across OS',
+    '    def clean(s):',
+    '        return re.sub(r\'[\\\\/:*?"<>|]\', \'\', s).strip()',
+    '    t = clean(title)',
+    '    a = clean(author)',
+    '    name = f"{t} \u2014 {a}" if a else t',
+    '    return name[:max_len].strip() or "article"'
+  ].join('\n');
+}
+
+// ── SINGLE SCRIPT ──
+function buildSingle(url, src){
+  var dsCount = src==='ds' ? 1 : 0;
+  var paCount = src==='pa' ? 1 : 0;
+  var fmt = currentFmt;
+  var withRetry = currentMode==='retry';
+  var srcLabel = src==='ds' ? 'Daily Star (EN)' : 'Prothom Alo (BN)';
+
+  var lines=[];
+  lines.push('# ╔══════════════════════════════════════════════════════╗');
+  lines.push('# ║   ArticleForge v2  ·  Single Article  ·  '+srcLabel.padEnd(14)+' ║');
+  lines.push('# ╚══════════════════════════════════════════════════════╝');
+  lines.push('');
+  lines.push(getInstallBlock(dsCount, paCount, fmt));
+  lines.push('');
+  lines.push('# ── Imports ─────────────────────────────────────────');
+  lines.push(getImportBlock(dsCount, paCount, fmt));
+  lines.push('');
+  lines.push('# ── Headers ─────────────────────────────────────────');
+  lines.push(getHeadersBlock());
+  lines.push('');
+  lines.push(getRetryFetch(withRetry));
+  lines.push('');
+  if(dsCount>0) lines.push(getExtractDS());
+  if(paCount>0) lines.push(getExtractPA());
+  lines.push('');
+  lines.push(getSafeName());
+  if(fmt!=='pdf') lines.push(''); lines.push(''); if(fmt!=='pdf'){ lines.pop(); lines.push(getTxtBuilder()); }
+  if(fmt!=='txt'){ lines.push(''); lines.push(getPdfBuilder(fmt)); }
+  lines.push('');
+  lines.push('# ── Run ─────────────────────────────────────────────');
+  lines.push('URL = "'+url+'"');
+  lines.push('title, author, segments, lang = '+(src==='ds'?'extract_ds':'extract_pa')+'(');
+  if(src==='ds'){
+    lines.push('    BeautifulSoup(fetch_url(URL, HEADERS_DS).text, "lxml"))');
+  } else {
+    lines.push('    BeautifulSoup(fetch_url(URL, HEADERS_PA).text, "lxml"))');
+  }
+  lines.push('');
+  lines.push('base = safe_name(title, author)');
+  if(fmt==='txt'||fmt==='both'){
+    lines.push('txt_path = base + ".txt"');
+    lines.push('with open(txt_path, "w", encoding="utf-8") as f:');
+    lines.push('    f.write(build_txt(title, author, segments, lang))');
+    lines.push('print(f"📝 TXT saved: {txt_path}")');
+  }
+  if(fmt==='pdf'||fmt==='both'){
+    lines.push('pdf_path = base + ".pdf"');
+    lines.push('build_pdf(title, author, segments, lang, pdf_path)');
+    lines.push('print(f"📄 PDF saved: {pdf_path}")');
+  }
+  lines.push('');
+  lines.push('print("\\n✅ Triggering download(s)...")');
+  if(fmt==='txt'||fmt==='both'){
+    lines.push('files.download(txt_path)');
+    if(fmt==='both') lines.push('time.sleep(1.5)');
+  }
+  if(fmt==='pdf'||fmt==='both'){
+    lines.push('files.download(pdf_path)');
+  }
+  lines.push('print("\\n🎉 Done!")');
+
+  return lines.join('\n');
+}
+
+// ── BATCH SCRIPT ──
+function buildBatch(urls, ds, pa){
+  var fmt = currentFmt;
+  var withRetry = currentMode==='retry';
+  var dsCount=ds.length, paCount=pa.length;
+  var urlLines=urls.map(function(u){return '    "'+u+'",';}).join('\n');
+
+  var lines=[];
+  lines.push('# ╔══════════════════════════════════════════════════════╗');
+  lines.push('# ║   ArticleForge v2  ·  Batch  ·  Articles: '+String(urls.length).padEnd(13)+'║');
+  lines.push('# ║   Daily Star: '+String(dsCount).padEnd(5)+'  Prothom Alo: '+String(paCount).padEnd(5)+'             ║');
+  lines.push('# ╚══════════════════════════════════════════════════════╝');
+  lines.push('');
+  lines.push(getInstallBlock(dsCount, paCount, fmt));
+  lines.push('');
+  lines.push('# ── Imports ─────────────────────────────────────────');
+  lines.push(getImportBlock(dsCount, paCount, fmt));
+  lines.push('');
+  lines.push('# ── Headers ─────────────────────────────────────────');
+  lines.push(getHeadersBlock());
+  lines.push('');
+  lines.push(getRetryFetch(withRetry));
+  lines.push('');
+  if(dsCount>0) { lines.push(getExtractDS()); lines.push(''); }
+  if(paCount>0) { lines.push(getExtractPA()); lines.push(''); }
+  lines.push(getDispatch());
+  lines.push('');
+  lines.push(getSafeName());
+  lines.push('');
+  if(fmt!=='pdf'){ lines.push(getTxtBuilder()); lines.push(''); }
+  if(fmt!=='txt'){ lines.push(getPdfBuilder(fmt)); lines.push(''); }
+  lines.push('# ── URL list ─────────────────────────────────────────');
+  lines.push('URLS = [');
+  lines.push(urlLines);
+  lines.push(']');
+  lines.push('');
+  lines.push('# ── Batch loop ───────────────────────────────────────');
+  lines.push('generated = []');
+  lines.push('total = len(URLS)');
+  lines.push('');
+  lines.push('for i, url in enumerate(URLS, start=1):');
+  lines.push('    try:');
+  lines.push('        title, author, segments, lang = process_url(url, i, total)');
+  lines.push('        base = safe_name(title, author)');
+  if(fmt==='txt'||fmt==='both'){
+    lines.push('        txt_path = base + ".txt"');
+    lines.push('        with open(txt_path, "w", encoding="utf-8") as f:');
+    lines.push('            f.write(build_txt(title, author, segments, lang))');
+    lines.push('        print(f"   📝 TXT: {txt_path}")');
+  }
+  if(fmt==='pdf'||fmt==='both'){
+    lines.push('        pdf_path = base + ".pdf"');
+    lines.push('        build_pdf(title, author, segments, lang, pdf_path)');
+    lines.push('        print(f"   📄 PDF: {pdf_path}")');
+  }
+
+  var filesTuple = fmt==='both' ? '(txt_path, pdf_path)' : (fmt==='txt' ? '(txt_path, None)' : '(None, pdf_path)');
+  lines.push('        generated.append('+filesTuple+')');
+  lines.push('        print(f"   ✅ Article {i} done")');
+  lines.push('        time.sleep(1)');
+  lines.push('    except Exception as e:');
+  lines.push('        print(f"   ❌ Error on article {i}: {e}")');
+  lines.push('');
+  lines.push('# ── Download all ──────────────────────────────────────');
+  lines.push('print("\\n📦 Triggering downloads...")');
+  lines.push('for pair in generated:');
+  if(fmt==='txt'||fmt==='both'){
+    lines.push('    if pair[0]: files.download(pair[0]); time.sleep(1.2)');
+  }
+  if(fmt==='pdf'||fmt==='both'){
+    lines.push('    if pair[1]: files.download(pair[1]); time.sleep(1.2)');
+  }
+  lines.push('');
+  lines.push('print(f"\\n🎉 All done! {len(generated)}/{total} articles processed.")');
+
+  return lines.join('\n');
+}
+
+// ═══ SYNTAX HIGHLIGHT ═══
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function highlight(code){
+  var lines=code.split('\n');
+  var out=[];
+  var kws=['import','from','as','def','class','return','for','in','if','else','elif',
+           'while','break','continue','try','except','with','and','or','not','is',
+           'None','True','False','lambda','pass','raise','global','yield'];
+  var fns=['print','len','range','open','str','int','list','dict','enumerate',
+           'zip','sorted','any','all','isinstance','type','requests','files',
+           're','time','os','BeautifulSoup','HTML'];
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i];
+    var trimmed=line.trimLeft();
+    if(trimmed.startsWith('#')){
+      out.push('<span class="cm">'+esc(line)+'</span>');
+      continue;
     }
-
-    /* ════════════════════════════════════════════════════
-       SYNTAX HIGHLIGHT (CSS classes, no lib)
-       Very lightweight — marks comments, strings, keywords
-    ════════════════════════════════════════════════════ */
-    function syntaxHighlight(code) {
-      // Escape HTML first
-      let escaped = code
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-      // Line-by-line processing
-      const lines = escaped.split('\n');
-      const out = lines.map(line => {
-        // Shell bang lines
-        if (/^!/.test(line.trimStart())) {
-          return '<span class="tok-bang">' + line + '</span>';
-        }
-        // Full-line comments
-        if (/^\s*#/.test(line)) {
-          return '<span class="tok-comment">' + line + '</span>';
-        }
-        // Inline # comment (simple, after code)
-        line = line.replace(/(#[^"']*)$/, '<span class="tok-comment">$1</span>');
-
-        // Keywords
-        const kws = ['import','from','def','return','for','if','not','in','and','or','else','elif','with','as','class','try','except','raise','pass','lambda','yield','None','True','False'];
-        kws.forEach(kw => {
-          const re = new RegExp('\\b(' + kw + ')\\b', 'g');
-          line = line.replace(re, '<span class="tok-keyword">$1</span>');
-        });
-
-        // Strings (double-quoted)
-        line = line.replace(/(&quot;)(.*?)(&quot;)/g, '<span class="tok-string">$1$2$3</span>');
-
-        // URL strings
-        line = line.replace(/(<span class="tok-string">&quot;)(https?:\/\/[^&]*)(&quot;<\/span>)/g,
-          '<span class="tok-string tok-url">$1$2$3</span>');
-
-        return line;
-      });
-
-      return out.join('\n');
-    }
-
-    /* ════════════════════════════════════════════════════
-       GENERATE
-    ════════════════════════════════════════════════════ */
-    btnGenerate.addEventListener('click', () => {
-      hideError();
-
-      const raw = urlInput.value.trim();
-
-      if (!raw) {
-        showError('Please enter an article URL before generating.');
-        urlInput.focus();
-        return;
-      }
-
-      const parsed = parseUrlSafe(raw);
-      if (!parsed) {
-        showError('That doesn\'t look like a valid URL. Make sure it starts with https:// or http://');
-        urlInput.focus();
-        return;
-      }
-
-      // Build referer: protocol + origin + trailing slash
-      const referer = parsed.origin + '/';
-
-      // Build code
-      generatedCode = buildCode(raw, referer);
-
-      // Render syntax-highlighted code
-      codePre.innerHTML = syntaxHighlight(generatedCode);
-
-      // Show panels
-      emptyState.style.display = 'none';
-      codeViewer.style.display = 'block';
-      outputCard.classList.add('visible');
-      actionRow.classList.add('visible');
-
-      // Glow animation on card
-      outputCard.classList.remove('glow-once');
-      void outputCard.offsetWidth; // reflow
-      outputCard.classList.add('glow-once');
-
-      // Smooth scroll to output
-      setTimeout(() => {
-        outputCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
-
-      // Reset copy button
-      copyLabel.textContent = 'Copy Code';
-      btnCopy.classList.remove('copy-success');
+    var safe=esc(line);
+    safe=safe.replace(/(&#34;[^&#34;]*&#34;|&#39;[^&#39;]*&#39;)/g,'<span class="st">$1</span>');
+    safe=safe.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g,'<span class="st">$1</span>');
+    kws.forEach(function(k){
+      safe=safe.replace(new RegExp('\\b('+k+')\\b','g'),'<span class="kw">$1</span>');
     });
-
-    /* ════════════════════════════════════════════════════
-       COPY CODE
-    ════════════════════════════════════════════════════ */
-    btnCopy.addEventListener('click', async () => {
-      if (!generatedCode) return;
-
-      try {
-        await navigator.clipboard.writeText(generatedCode);
-        copyLabel.textContent = '✓ Copied!';
-        btnCopy.classList.add('copy-success');
-        setTimeout(() => {
-          copyLabel.textContent = 'Copy Code';
-          btnCopy.classList.remove('copy-success');
-        }, 2400);
-      } catch (_) {
-        // Fallback for older browsers / no permissions
-        const ta = document.createElement('textarea');
-        ta.value = generatedCode;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        copyLabel.textContent = '✓ Copied!';
-        btnCopy.classList.add('copy-success');
-        setTimeout(() => {
-          copyLabel.textContent = 'Copy Code';
-          btnCopy.classList.remove('copy-success');
-        }, 2400);
-      }
+    fns.forEach(function(f){
+      safe=safe.replace(new RegExp('\\b('+f+')\\b','g'),'<span class="fn">$1</span>');
     });
-
-    /* ════════════════════════════════════════════════════
-       PORTAL BUTTON (placeholder)
-    ════════════════════════════════════════════════════ */
-    btnPortal.addEventListener('click', () => {
-      btnPortal.textContent = '🔜  Coming Soon';
-      btnPortal.style.opacity = '0.6';
-      setTimeout(() => {
-        btnPortal.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;flex-shrink:0">
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-          </svg>
-          Open Reading Portal`;
-        btnPortal.style.opacity = '';
-      }, 2200);
-    });
-
-    /* ════════════════════════════════════════════════════
-       ENTER KEY on URL input
-    ════════════════════════════════════════════════════ */
-    urlInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') btnGenerate.click();
-    });
-
-    /* Show output card shell immediately (with empty state) */
-    outputCard.classList.add('visible');
-  </script>
+    safe=safe.replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="nm">$1</span>');
+    out.push(safe);
+  }
+  return out.join('\n');
+}
+</script>
 </body>
-  </html>
+      </html>
